@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Angular - Lista de Tarefas</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      padding: 40px;
+      max-width: 500px;
+      width: 100%;
+    }
+
+    h1 {
+      color: #667eea;
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 2em;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 12px 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 16px;
+      transition: border-color 0.3s;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    button {
+      padding: 12px 25px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s;
+      font-weight: 600;
+    }
+
+    button:hover {
+      background: #5568d3;
+    }
+
+    .todo-list {
+      list-style: none;
+    }
+
+    .todo-item {
+      background: #f8f9fa;
+      padding: 15px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      transition: all 0.3s;
+    }
+
+    .todo-item:hover {
+      transform: translateX(5px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .todo-item.completed {
+      background: #e8f5e9;
+    }
+
+    .todo-item.completed .todo-text {
+      text-decoration: line-through;
+      color: #999;
+    }
+
+    .checkbox {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+    }
+
+    .todo-text {
+      flex: 1;
+      font-size: 16px;
+      color: #333;
+    }
+
+    .delete-btn {
+      background: #f44336;
+      padding: 8px 15px;
+      font-size: 14px;
+    }
+
+    .delete-btn:hover {
+      background: #d32f2f;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #999;
+      padding: 40px;
+      font-size: 18px;
+    }
+
+    .stats {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 2px solid #e0e0e0;
+      text-align: center;
+      color: #666;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="module">
+    import { Component } from 'https://esm.sh/@angular/core@17';
+    import { bootstrapApplication } from 'https://esm.sh/@angular/platform-browser@17';
+    import { CommonModule } from 'https://esm.sh/@angular/common@17';
+    import { FormsModule } from 'https://esm.sh/@angular/forms@17';
+
+    @Component({
+      selector: 'app-root',
+      standalone: true,
+      imports: [CommonModule, FormsModule],
+      template: `
+        <div class="container">
+          <h1>📝 Minhas Tarefas</h1>
+          
+          <div class="input-group">
+            <input 
+              type="text" 
+              [(ngModel)]="newTodo"
+              (keyup.enter)="addTodo()"
+              placeholder="Digite uma nova tarefa..."
+            />
+            <button (click)="addTodo()">Adicionar</button>
+          </div>
+
+          <div *ngIf="todos.length === 0" class="empty-state">
+            Nenhuma tarefa ainda. Adicione uma acima! 🎉
+          </div>
+
+          <ul class="todo-list" *ngIf="todos.length > 0">
+            <li 
+              *ngFor="let todo of todos; let i = index"
+              class="todo-item"
+              [class.completed]="todo.completed"
+            >
+              <input 
+                type="checkbox" 
+                class="checkbox"
+                [(ngModel)]="todo.completed"
+              />
+              <span class="todo-text">{{ todo.text }}</span>
+              <button class="delete-btn" (click)="deleteTodo(i)">
+                Excluir
+              </button>
+            </li>
+          </ul>
+
+          <div class="stats" *ngIf="todos.length > 0">
+            Total: {{ todos.length }} | 
+            Concluídas: {{ getCompletedCount() }} | 
+            Pendentes: {{ getPendingCount() }}
+          </div>
+        </div>
+      `
+    })
+    class AppComponent {
+      newTodo = '';
+      todos = [
+        { text: 'Aprender Angular', completed: false },
+        { text: 'Criar um projeto', completed: false },
+        { text: 'Praticar TypeScript', completed: true }
+      ];
+
+      addTodo() {
+        if (this.newTodo.trim()) {
+          this.todos.push({
+            text: this.newTodo.trim(),
+            completed: false
+          });
+          this.newTodo = '';
+        }
+      }
+
+      deleteTodo(index) {
+        this.todos.splice(index, 1);
+      }
+
+      getCompletedCount() {
+        return this.todos.filter(todo => todo.completed).length;
+      }
+
+      getPendingCount() {
+        return this.todos.filter(todo => !todo.completed).length;
+      }
+    }
+
+    bootstrapApplication(AppComponent);
+  </script>
+</body>
+</html>
